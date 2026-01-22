@@ -1,50 +1,32 @@
 import { useEffect, useState } from 'react';
 import ProductCard from '../components/ProductCard';
 import { Input } from '../components/ui/input';
-import { FetchProducts, SearchProductsByName, getCategories } from '../hooks/useProduct';
+import { useCategories, useProducts, useSearchProducts } from '../queries/productQueries';
 import { SkeletonCard } from '../components/SkeletonCard';
 
 function Home() {
-  const [products, setProducts] = useState([]);
-  const [options, setOptions] = useState<string[]>(['All']);
   const [searchCategory, setSearchCategory] = useState('All');
   const [apiSearch, setApiSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    async function loadCategories() {
-      const data = await getCategories();
-      setOptions(['All', ...(data || [])]);
-    }
-    loadCategories();
-  }, []);
+  const { data: categories = [] } = useCategories();
+  const { data: products = [], isLoading: isLoadingProducts } = useProducts(searchCategory === 'All' ? undefined : searchCategory);
+  const { data: searchResults = [], isLoading: isSearching } = useSearchProducts(debouncedSearch, debouncedSearch.length > 0);
+
+  const options = ['All', ...categories];
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(apiSearch.trim()), 400);
     return () => clearTimeout(timer);
   }, [apiSearch]);
 
-  useEffect(() => {
-    async function getProducts(category?: string, query?: string) {
-      setIsLoading(true);
+  const displayProducts = debouncedSearch
+    ? searchCategory !== 'All'
+      ? searchResults.filter((item: any) => item.category === searchCategory)
+      : searchResults
+    : products;
 
-      if (query) {
-        const data = await SearchProductsByName(query);
-        const narrowed = category && category !== 'All'
-          ? (data || []).filter((item: { category?: string }) => item.category === category)
-          : data;
-        setProducts(narrowed || []);
-      } else {
-        const data = await FetchProducts(category);
-        setProducts(data || []);
-      }
-
-      setIsLoading(false);
-    }
-
-    getProducts(searchCategory, debouncedSearch);
-  }, [searchCategory, debouncedSearch]);
+  const isLoading = debouncedSearch ? isSearching : isLoadingProducts;
 
   function handlCategorySearch(e: React.ChangeEvent<HTMLSelectElement>) {
     setSearchCategory(e.target.value);
@@ -52,7 +34,6 @@ function Home() {
   }
 
   if (isLoading) return <SkeletonCard />;
-  if (products.length === 0) return <p>No products available.</p>;
 
   return (
     <>
@@ -83,12 +64,12 @@ function Home() {
       </div>
 
       {
-        products.length === 0 && (
+        displayProducts.length === 0 && !isLoading && (
           <p>No products match your search.</p>
         )
       }
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
-        {products.map((product: { id: number; name: string; price: number; category?: string; quantity?: number; Cartbool?: boolean }) => (
+        {displayProducts.map((product: any) => (
           <ProductCard
             key={product.id}
             id={product.id}

@@ -1,8 +1,7 @@
+import CustomizationDialog from "../components/CustomizationDialog";
 
 function ProductCustomize() {
-    return (
-        <div>ProductCustomize</div>
-    )
+    return <CustomizationDialog />;
 }
 
-export default ProductCustomize 
+export default ProductCustomize;

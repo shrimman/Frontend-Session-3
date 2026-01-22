@@ -27,7 +27,11 @@ export default function ProductCard({ id, name, price, category, quantity, Cartb
     }
 
     const ToMoreInfo = () => {
-        navigate(`/shop/products/${id}`);
+        navigate(`/shop/product/${id}`);
+    }
+
+    const ToCustomize = () => {
+        navigate(`/shop/product/${id}/customize`);
     }
 
     return (
@@ -76,7 +80,7 @@ export default function ProductCard({ id, name, price, category, quantity, Cartb
                 {
                     customize ?
                         <div className="p-4">
-                            <Button variant={'outline'} className="w-full" >Customize Product</Button>
+                            <Button variant={'outline'} className="w-full" onClick={ToCustomize}>Customize Product</Button>
                         </div>
                         : null
                 }

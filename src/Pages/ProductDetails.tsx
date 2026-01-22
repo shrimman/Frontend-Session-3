@@ -1,4 +1,4 @@
-import { useLoaderData } from "react-router-dom";
+import { useLoaderData, Outlet } from "react-router-dom";
 import ProductCard from "../components/ProductCard";
 
 function ProductDetails() {
@@ -20,6 +20,7 @@ function ProductDetails() {
         Cartbool={true}
         customize={true}
       />
+      <Outlet context={{ product }} />
     </>
   )
 }
